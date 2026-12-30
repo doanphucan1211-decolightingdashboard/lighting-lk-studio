@@ -1,6 +1,6 @@
 // Who may do what with a design. Levels: 0 nothing, 1 look only, 2 also change colours, dim and keep scenes on the own device (never the published version).
 // The public level stands in kho/quyen.json (key there = public, chi = look only); the level of an account in kho/qt.bin (xem, chi) and in the file of that account.
-import { giai, docJson, khoaLai, nhapP8, capMoi, capMk, goiTk, soTk, b64 } from './khoa.js?v=2a8f005506';
+import { giai, docJson, khoaLai, nhapP8, capMoi, capMk, goiTk, soTk, b64 } from './khoa.js?v=c3f33363cb';
 const chu8 = b => new TextDecoder().decode(b);
 export const doiMoi = () => ({ cong: {}, xem: {}, them: [], xoa: new Set(), moi: new Set() }), coDoi = d => Object.keys(d.cong).length + Object.keys(d.xem).length + d.them.length + d.xoa.size + d.moi.size > 0;
 export const mucCong = t => !t || !t.khoa ? 0 : t.chi ? 1 : 2, mucTk = (n, id) => !n.xem.includes(id) ? 0 : (n.chi || []).includes(id) ? 1 : 2;

@@ -1,6 +1,6 @@
 // LK's own management, three layers: buildings > options of a building > who may look at or change an option. kho/ds.bin (locked) says which buildings there are; the rest is read from each building's own files, so there is one place for the truth.
 // Addresses: #/  #/BUILDING  #/BUILDING/tai-khoan  #/BUILDING/OPTION
-import { layKhoa, mo, giu, dangGiu, ra, danhSach, lay, layQuyen, giai, docJson, nhapP8, theTk } from './khoa.js?v=2a8f005506'; import { ghi, sua, ngu, doiNgu, so, napTu } from './ngu.js?v=2a8f005506'; import { tao, docMoi, ghiKho, voiMa } from './gh.js?v=2a8f005506'; import { lam, doiMoi, coDoi, mucCong, mucTk } from './quan_tri.js?v=2a8f005506';
+import { layKhoa, mo, giu, dangGiu, ra, danhSach, lay, layQuyen, giai, docJson, nhapP8, theTk } from './khoa.js?v=c3f33363cb'; import { ghi, sua, ngu, doiNgu, so, napTu } from './ngu.js?v=c3f33363cb'; import { tao, docMoi, ghiKho, voiMa } from './gh.js?v=c3f33363cb'; import { lam, doiMoi, coDoi, mucCong, mucTk } from './quan_tri.js?v=c3f33363cb';
 const $ = i => document.getElementById(i), noi = $('noi'); let chu = null, CT = [], url = [];
 const nutHinh = d => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); s.setAttribute('viewBox', '0 0 20 20'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', d); s.append(p); return s; };
 
