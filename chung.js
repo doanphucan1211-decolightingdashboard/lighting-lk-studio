@@ -1,6 +1,6 @@
 // LK's own management, three layers: buildings > options of a building > who may look at or change an option. kho/ds.bin (locked) says which buildings there are; the rest is read from each building's own files, so there is one place for the truth.
 // Addresses: #/  #/BUILDING  #/BUILDING/tai-khoan  #/BUILDING/OPTION
-import { layKhoa, mo, giu, dangGiu, ra, danhSach, lay, layQuyen, giai, docJson, nhapP8 } from './khoa.js'; import { ghi, sua, ngu, doiNgu, so, napTu } from './ngu.js'; import { tao, docMoi, ghiKho, voiMa } from './gh.js'; import { lam, doiMoi, coDoi, mucCong, mucTk } from './quan_tri.js';
+import { layKhoa, mo, giu, dangGiu, ra, danhSach, lay, layQuyen, giai, docJson, nhapP8, theTk } from './khoa.js'; import { ghi, sua, ngu, doiNgu, so, napTu } from './ngu.js'; import { tao, docMoi, ghiKho, voiMa } from './gh.js'; import { lam, doiMoi, coDoi, mucCong, mucTk } from './quan_tri.js';
 const $ = i => document.getElementById(i), noi = $('noi'); let chu = null, CT = [], url = [];
 const nutHinh = d => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); s.setAttribute('viewBox', '0 0 20 20'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', d); s.append(p); return s; };
 
@@ -40,6 +40,13 @@ function themTk(p, id) {
 function guiKhach(p) {
   const M = [...(p.mk || [])].filter(([t]) => p.N.some(n => n.ten === t)); if (!M.length) return null; return tao('section', { class: 'gui', role: 'status' }, tao('h2', { text: 'Gửi cho khách' }), tao('p', { class: 'phu', text: 'Mật khẩu chỉ hiện một lần. Chép ngay trước khi đóng.' }), ...M.map(([t, m]) => { const v = `Link: ${linkKhach(p)}\nTài khoản: ${t}\nMật khẩu: ${m}`, c = tao('code'), b = tao('button', { text: 'Chép', onclick: () => chep(v, b, c) }); c.append(m); return tao('div', {}, tao('b', { text: t }), c, b); }), tao('button', { class: 'dong', text: 'Đã gửi, đóng lại', onclick: () => { p.mk = null; p.bao = ''; ve(); } }));
 }
+/** what the owner sends out for one option: the public link, and one link per account that opens it with the rights of that account */
+function linkGui(p, t) {
+  const c = cong(p, t.mo), ds = c ? [['Ai có link', c, linkKhach(p, t.mo), mucCong(p.Q.tk[t.mo]) === c]] : [];
+  for (const n of nguoi(p)) { const m = muc(p, n, t.mo); if (m > c) ds.push([n.ten, m, n.h && linkKhach(p, t.mo) + theTk(n), n.h && mucTk(n, t.mo) === m && !p.doi.moi.has(n.h)]); }
+  return tao('section', { class: 'gl' }, tao('h2', { text: 'Link gửi khách' }), tao('p', { class: 'phu', text: ds.length ? 'Khách bấm link là vào đúng option này, đúng quyền, không cần đăng nhập.' : 'Option này chỉ bạn xem được. Mở quyền cho Ai có link hoặc thêm tài khoản khách, link sẽ hiện ở đây.' }), ...ds.map(([ten, m, u, on]) => {
+    const i = tao('input', { type: 'text', readonly: '', value: on ? u : '', placeholder: 'Bấm Lưu lên link để có link này', 'aria-label': 'Link', onfocus: () => i.select() }), b = tao('button', { class: 'chinh', text: 'Chép link', disabled: !on || p.ban, onclick: () => chep(u, b) }); return tao('div', {}, tao('p', {}, tao('b', { text: ten }), tao('small', { text: ['', 'Chỉ xem', 'Được chỉnh'][m] })), i, b); }), ds.some(x => x[0] !== 'Ai có link') && tao('p', { class: 'phu', text: 'Link của tài khoản mở được mọi option tài khoản đó có quyền. Ai giữ link đều vào được. Muốn thu hồi, cấp mật khẩu mới hoặc xóa tài khoản.' }));
+}
 async function chep(v, nut, chon) { try { await navigator.clipboard.writeText(v); const cu = nut._vi; ghi(nut, 'Đã chép'); setTimeout(() => ghi(nut, cu), 2500); } catch (e) { if (chon) getSelection().selectAllChildren(chon); else prompt('Link', v); } }
 
 // ---- layer 1: buildings
@@ -61,7 +68,7 @@ function lopQuyen(p, t) {
   const quyen = tao('section', { class: 'quyen' }); if (!t.mo) quyen.append(tao('h2', { text: 'Quyền' }), tao('p', { class: 'trong', text: 'Option này chưa có mô hình 3D nên chưa có gì để chia sẻ.' })); else {
     const c = cong(p, t.mo); quyen.append(tao('h2', { text: 'Quyền' }), chuThich(), hangQuyen('Ai có link', ['Người lạ không mở được', 'Mở link là xem, không cần tài khoản', 'Mở link là xem và chỉnh, không cần tài khoản'][c], c, m => datCong(p, t.mo, m), 'Riêng tư', p.ban), ...nguoi(p).map(n => { const m = muc(p, n, t.mo); return hangQuyen(n.ten, !n.h ? 'Mới, chưa lưu' : c && c >= m ? 'Theo quyền của link công khai' : '', m, x => datMuc(p, n, t.mo, x), 'Không', p.ban); }), themTk(p, t.mo)); }
   const khu = [...new Set((t.den || []).map(d => d.khu || ''))], bang = tao('section', { class: 'den' }, tao('h2', { text: 'Danh sách đèn' }), ...khu.map(k => tao('table', {}, k && tao('caption', { text: k }), tao('thead', {}, tao('tr', {}, ...['Mã', 'Đèn', 'Vị trí', 'Số lượng', 'Mỗi đèn'].map(x => tao('th', { text: x, scope: 'col' })))), tao('tbody', {}, ...t.den.filter(d => (d.khu || '') === k).map(d => tao('tr', {}, tao('td', { text: d.ma }), tao('td', {}, tao('span', { text: d.ten }), tao('small', { text: d.dat })), tao('td', { text: d.vi || '' }), tao('td', { text: d.m ? so(d.m, d.m % 1 ? 1 : 0) + ' m' : String(d.sl) }), tao('td', { text: so(d.w, d.w % 1 ? 1 : 0) + (d.m ? ' W/m' : ' W') })))))), t.nguon && tao('p', { class: 'phu', text: t.nguon }));
-  return [tao('div', { class: 'dau-ct' }, tao('div', {}, tao('h1', { text: t.ten })), t.mo && tao('div', { class: 'nut' }, tao('a', { class: 'chinh', href: linkKhach(p, t.mo), text: 'Mở mô hình 3D' }))), guiKhach(p), tao('div', { class: 'cot' }, quyen, ben), bang];
+  return [tao('div', { class: 'dau-ct' }, tao('div', {}, tao('h1', { text: t.ten })), t.mo && tao('div', { class: 'nut' }, tao('a', { class: 'chinh', href: linkKhach(p, t.mo), text: 'Mở mô hình 3D' }))), guiKhach(p), t.mo && linkGui(p, t), tao('div', { class: 'cot' }, quyen, ben), bang];
 }
 
 // ---- where we are
