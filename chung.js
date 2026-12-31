@@ -1,6 +1,6 @@
 // LK's own management, three layers: buildings > options of a building > who may look at or change an option. kho/ds.bin (locked) says which buildings there are; the rest is read from each building's own files, so there is one place for the truth.
 // Addresses: #/  #/BUILDING  #/BUILDING/tai-khoan  #/BUILDING/OPTION
-import { layKhoa, mo, giu, dangGiu, ra, danhSach, lay, layQuyen, giai, docJson, nhapP8, theTk } from './khoa.js?v=2ddd1ce3f0'; import { ghi, sua, ngu, doiNgu, so, napTu } from './ngu.js?v=2ddd1ce3f0'; import { tao, docMoi, ghiKho, voiMa } from './gh.js?v=2ddd1ce3f0'; import { lam, doiMoi, coDoi, mucCong, mucTk } from './quan_tri.js?v=2ddd1ce3f0';
+import { layKhoa, mo, giu, dangGiu, ra, danhSach, lay, layQuyen, giai, docJson, nhapP8, theTk } from './khoa.js?v=8e24d4e948'; import { ghi, sua, ngu, doiNgu, so, napTu } from './ngu.js?v=8e24d4e948'; import { tao, docMoi, ghiKho, voiMa } from './gh.js?v=8e24d4e948'; import { lam, doiMoi, coDoi, mucCong, mucTk } from './quan_tri.js?v=8e24d4e948';
 const $ = i => document.getElementById(i), noi = $('noi'); let chu = null, CT = [], url = [];
 const nutHinh = d => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); s.setAttribute('viewBox', '0 0 20 20'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', d); s.append(p); return s; };
 
@@ -83,7 +83,7 @@ function veLuu() {
 }
 async function luu(p) {
   const mk = new Map(); let kq; p.ban = true; p.bao = 'Đang lưu'; ve(); try { const co = await voiMa(p.ds.repo, () => ghiKho(p.ds.repo, async doc => { kq = await lam(doc, chu, p.doi, p.ten3, mk); return kq.ra; }, 'Update access', x => { if (nay === p && $('luuBao')) ghi($('luuBao'), 'Đang lưu ' + Math.round(x * 100) + ' %'); })); p.ban = false; if (!co) { p.bao = 'Chưa lưu: máy này chưa có mã GitHub nên link vẫn như cũ.'; ve(); return; } p.Q = kq.Q; p.N = kq.N; p.doi = doiMoi(); if (mk.size) p.mk = new Map([...(p.mk || []), ...mk]); p.bao = 'Đã lưu. Khoảng một phút nữa có hiệu lực trên link.'; ve(); if (mk.size && nay === p) noi.querySelector('.gui').scrollIntoView({ block: 'center' }); }
-  catch (e) { console.warn(e); p.ban = false; p.bao = e.trung ? 'Tên ' + e.trung + ' đã có. Chọn tên khác.' : e.dong ? 'GitHub đang giới hạn lượt ghi. Đợi vài phút rồi bấm lưu lại.' : e.ma ? 'GitHub chưa nhận thay đổi (mã lỗi ' + e.ma + '). Bấm lưu lại sau ít phút.' : 'Chưa lưu được. Kiểm tra mạng rồi bấm lưu lại.'; ve(); }
+  catch (e) { console.warn(e); p.ban = false; p.bao = e.trung ? 'Tên ' + e.trung + ' đã có. Chọn tên khác.' : e.dong ? 'GitHub đang giới hạn lượt ghi. Đợi vài phút rồi bấm lưu lại.' : e.ma ? 'GitHub chưa nhận thay đổi (mã lỗi ' + e.ma + '). Bấm lưu lại sau ít phút.' : e.name === 'TypeError' ? 'Chưa lưu được. Kiểm tra mạng rồi bấm lưu lại.' : 'Chưa lưu được vì trang đọc dữ liệu bị lỗi. Tải lại trang rồi lưu lại.'; ve(); }
 }
 async function vao(khoa, pub, d) { chu = { khoa, pub }; CT = await Promise.all(d.cong_trinh.map(napCt)); $('raNgoai').hidden = false; truoc = ''; ve(); }
 addEventListener('hashchange', ve); addEventListener('beforeunload', e => { if (CT.some(p => p.ban || coDoi(p.doi) || p.mk)) e.preventDefault(); });
